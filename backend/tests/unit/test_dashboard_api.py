@@ -1,4 +1,5 @@
 """Unit tests for the dashboard stats endpoint."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -97,9 +98,7 @@ async def test_dashboard_moves_today_counted(
     assert body["moves_all_time"] == 1
 
 
-async def test_dashboard_moves_all_time(
-    client: AsyncClient, db: AsyncSession
-) -> None:
+async def test_dashboard_moves_all_time(client: AsyncClient, db: AsyncSession) -> None:
     for i in range(3):
         db.add(
             MoveLog(
@@ -134,17 +133,13 @@ async def test_dashboard_connected(client: AsyncClient, db: AsyncSession) -> Non
     mock_torrent.tracker_domains = []
 
     with (
-        patch(
-            "app.api.dashboard.DelugeClient.connect", new_callable=AsyncMock
-        ),
+        patch("app.api.dashboard.DelugeClient.connect", new_callable=AsyncMock),
         patch(
             "app.api.dashboard.DelugeClient.get_torrents",
             new_callable=AsyncMock,
             return_value=[mock_torrent],
         ),
-        patch(
-            "app.api.dashboard.DelugeClient.disconnect", new_callable=AsyncMock
-        ),
+        patch("app.api.dashboard.DelugeClient.disconnect", new_callable=AsyncMock),
         patch(
             "app.api.dashboard.DelugeClient.daemon_version",
             new_callable=lambda: property(lambda self: "2.1.0"),

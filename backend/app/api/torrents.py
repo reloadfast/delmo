@@ -1,4 +1,5 @@
 """Torrent listing endpoint."""
+
 import logging
 from typing import Any
 

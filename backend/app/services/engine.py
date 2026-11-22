@@ -14,6 +14,7 @@ Idempotency guard: skip if torrent.save_path already equals rule.destination.
 require_complete: if set on a rule, skip torrents that are not fully downloaded.
 dry_run: if set on a rule, log the intended move but skip the actual RPC call.
 """
+
 from __future__ import annotations
 
 import logging

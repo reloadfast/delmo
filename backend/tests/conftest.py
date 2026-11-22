@@ -1,4 +1,5 @@
 """Shared pytest fixtures for delmo backend tests."""
+
 import pytest
 from app.core.database import Base, get_db
 from app.main import app

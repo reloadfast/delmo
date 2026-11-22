@@ -1,4 +1,5 @@
 """In-process WebSocket broadcaster for real-time log events."""
+
 from __future__ import annotations
 
 import asyncio

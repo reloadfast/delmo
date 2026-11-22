@@ -1,4 +1,5 @@
 """Unit tests for rule preview endpoints."""
+
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, patch

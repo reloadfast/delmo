@@ -1,0 +1,50 @@
+<?xml version="1.0" ?>
+<Container version="2">
+  <Name>delmo</Name>
+  <Repository>forgejo.moseisley.es/wind/delmo:latest</Repository>
+  <Registry>https://forgejo.moseisley.es/Wind/-/packages/container/delmo/latest</Registry>
+  <Network>bridge</Network>
+  <MyIP />
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://forgejo.moseisley.es/Wind/delmo/issues</Support>
+  <Project>https://forgejo.moseisley.es/Wind/delmo</Project>
+  <Overview
+    >Automatic torrent data mover via Deluge RPC. Define rules by file extension or tracker to move completed torrents to organised folders — without interrupting seeding. All configuration is managed in the web UI; no environment variables required.</Overview>
+  <Category>Tools: Downloaders:</Category>
+  <WebUI>http://[IP]:[PORT:8113]/</WebUI>
+  <TemplateURL>https://forgejo.moseisley.es/Wind/delmo/raw/branch/main/unraid/delmo.xml</TemplateURL>
+  <Icon>https://forgejo.moseisley.es/Wind/delmo/raw/branch/main/frontend/public/icon.png</Icon>
+  <ExtraParams />
+  <PostArgs />
+  <CPUset />
+  <DateInstalled />
+  <DonateText />
+  <DonateLink />
+  <Requires />
+
+  <Config
+        Name="Web UI Port"
+        Target="8000"
+        Default="8113"
+        Mode="tcp"
+        Description="Port for the delmo web interface."
+        Type="Port"
+        Display="always"
+        Required="true"
+        Mask="false"
+    >8113</Config>
+
+  <Config
+        Name="Data Directory"
+        Target="/data"
+        Default="/mnt/user/appdata/delmo"
+        Mode="rw"
+        Description="Directory where delmo stores its SQLite database. Must be writable."
+        Type="Path"
+        Display="always"
+        Required="true"
+        Mask="false"
+    >/mnt/cache/appdata/delmo</Config>
+
+</Container>

@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -81,6 +81,14 @@ if _STATIC_DIR.exists():
     _assets_dir = _STATIC_DIR / "assets"
     if _assets_dir.exists():
         app.mount("/assets", StaticFiles(directory=_assets_dir), name="assets")
+
+    @app.get("/favicon.png", include_in_schema=False)
+    @app.get("/favicon.ico", include_in_schema=False)
+    @app.get("/apple-touch-icon.png", include_in_schema=False)
+    @app.get("/icon.png", include_in_schema=False)
+    async def serve_icon(request: Request) -> FileResponse:
+        # Only these fixed public routes are mapped to disk.
+        return FileResponse(_STATIC_DIR / request.url.path.removeprefix("/"))
 
     @app.get("/{full_path:path}", include_in_schema=False)
     async def serve_spa(full_path: str) -> FileResponse:  # noqa: RUF029

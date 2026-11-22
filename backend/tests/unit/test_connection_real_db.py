@@ -1,4 +1,5 @@
 """Tests exercising connection/torrent endpoints via the real test DB."""
+
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -56,8 +57,10 @@ async def test_connection_status_generic_exception(client: AsyncClient) -> None:
     mock_client.disconnect = AsyncMock()
 
     settings_mock = AsyncMock(return_value=settings)
-    with patch("app.api.connection._settings_dict", new=settings_mock), \
-         patch("app.api.connection.DelugeClient", return_value=mock_client):
+    with (
+        patch("app.api.connection._settings_dict", new=settings_mock),
+        patch("app.api.connection.DelugeClient", return_value=mock_client),
+    ):
         resp = await client.get("/api/connection/status")
 
     body = resp.json()

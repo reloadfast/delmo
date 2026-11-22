@@ -5,6 +5,7 @@ All interaction with the Deluge daemon goes through DelugeClient.
 Credentials are read from the Settings store — never hardcoded or from env vars.
 Passwords are never logged.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -19,6 +20,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
+
 
 # ---------------------------------------------------------------------------
 # Patch deluge-client SSL context for Python 3.14+ / OpenSSL 3.x compatibility.
@@ -37,9 +39,7 @@ def _patched_create_socket(  # type: ignore[no-untyped-def]
         ctx.minimum_version = ssl.TLSVersion.TLSv1
     except (AttributeError, ssl.SSLError):
         pass
-    self._socket = ctx.wrap_socket(
-        _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM)
-    )
+    self._socket = ctx.wrap_socket(_socket.socket(_socket.AF_INET, _socket.SOCK_STREAM))
     self._socket.settimeout(self.timeout)
 
 
@@ -47,6 +47,7 @@ try:
     from deluge_client import (
         DelugeRPCClient as _DelugeRPCClient,
     )
+
     _DelugeRPCClient._create_socket = _patched_create_socket
 except ImportError:
     pass
@@ -268,9 +269,7 @@ class DelugeClient:
         if self._rpc is None:
             raise RuntimeError("Not connected to Deluge daemon.")
         loop = asyncio.get_running_loop()
-        return await loop.run_in_executor(
-            None, lambda: self._rpc.call(method, *args)
-        )
+        return await loop.run_in_executor(None, lambda: self._rpc.call(method, *args))
 
     async def _fetch_daemon_version(self) -> str | None:
         try:

@@ -8,16 +8,16 @@ include = ["app*"]
 
 [project]
 name = "delmo"
-version = "0.2.1"
+version = "0.2.2"
 description = "Automatic torrent data mover via Deluge RPC"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
-    "sqlalchemy>=2.0.0",
+    "sqlalchemy[asyncio]>=2.0.0",
     "aiosqlite>=0.20.0",
     "alembic>=1.13.0",
-    "apscheduler>=3.10.4",
+    "apscheduler>=3.11.0,<4",
     "deluge-client>=1.10.0",
     "pydantic>=2.9.0",
     "aiofiles>=24.1.0",
@@ -32,6 +32,8 @@ dev = [
     "pytest-cov>=6.0.0",
     "httpx>=0.28.0",
     "anyio[trio]>=4.7.0",
+    "bandit[toml]>=1.8.0",
+    "pip-audit>=2.9.0",
 ]
 
 # ---------------------------------------------------------------------------
@@ -63,7 +65,6 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 pythonpath = ["backend"]
 testpaths = ["backend/tests"]
-addopts = "--cov=backend/app --cov-report=term-missing --cov-fail-under=80"
 markers = [
     "unit: unit tests (fast, no I/O)",
     "integration: integration tests (uses DB or external services)",

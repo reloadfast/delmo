@@ -1,4 +1,5 @@
 """Unit tests for the scheduler service."""
+
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -107,8 +108,13 @@ async def test_run_poll_cycle_rules_paused_false_continues() -> None:
         "rules_paused": "false",
     }
     mock_torrent = TorrentInfo(
-        hash="abc", name="Movie", save_path="/dl",
-        state="Seeding", progress=100.0, files=[], tracker_domains=[],
+        hash="abc",
+        name="Movie",
+        save_path="/dl",
+        state="Seeding",
+        progress=100.0,
+        files=[],
+        tracker_domains=[],
     )
     mock_client = MagicMock()
     mock_client.connect = AsyncMock()
@@ -124,8 +130,6 @@ async def test_run_poll_cycle_rules_paused_false_continues() -> None:
         await run_poll_cycle()
 
     mock_client.connect.assert_called_once()
-
-
 
     """Cycle exits early when Deluge host is not configured."""
     settings = {"deluge_host": "", "deluge_port": "58846"}
@@ -160,8 +164,13 @@ async def test_run_poll_cycle_success() -> None:
         "deluge_password": "p",
     }
     mock_torrent = TorrentInfo(
-        hash="abc", name="Movie", save_path="/dl",
-        state="Seeding", progress=100.0, files=[], tracker_domains=[],
+        hash="abc",
+        name="Movie",
+        save_path="/dl",
+        state="Seeding",
+        progress=100.0,
+        files=[],
+        tracker_domains=[],
     )
     mock_client = MagicMock()
     mock_client.connect = AsyncMock()

@@ -1,4 +1,5 @@
 """WebSocket endpoint: GET /api/ws/logs — streams new MoveLog entries."""
+
 from __future__ import annotations
 
 import json

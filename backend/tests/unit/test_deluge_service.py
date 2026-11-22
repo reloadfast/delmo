@@ -1,4 +1,5 @@
 """Unit tests for the DelugeClient service layer."""
+
 from unittest.mock import MagicMock
 
 import pytest
@@ -236,7 +237,10 @@ async def test_get_torrents_tracker_tuple_bytes_keys() -> None:
         ([b"a", b"b"], ["a", "b"]),
         ("already_str", "already_str"),
         (42, 42),
-        ({b"list": [{b"url": b"http://example.com"}]}, {"list": [{"url": "http://example.com"}]}),
+        (
+            {b"list": [{b"url": b"http://example.com"}]},
+            {"list": [{"url": "http://example.com"}]},
+        ),
         # deluge-client sometimes returns tracker lists as tuples
         (
             {b"trackers": ({b"url": b"https://example.com/announce"},)},
