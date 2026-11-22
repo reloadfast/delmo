@@ -108,8 +108,9 @@ layer/GHA caches are used.
 ## Validation scope
 
 See [verification.md](verification.md) for checks performed and adoption evidence.
-Local Podman checks do not establish successful Forgejo Actions/DinD runs. A real
-PR canary and main publication canary must still confirm effective runner versions,
-cache paths after installation, failure gates, token isolation, stale/concurrent
-runs, retry behavior, digest identity and retention dry-run. Update required merge
+Local Podman checks and actual Forgejo PR canary evidence are distinguished there.
+PR run 22 passed preflight, checks, build, smoke and Docker-source scan without
+publication. Main publication, deliberate failure gates, stale/concurrent runs,
+retry behavior, digest identity and retention dry-run still need their own evidence.
+Update required merge
 checks if branch protection names the previous backend/frontend/docker jobs.

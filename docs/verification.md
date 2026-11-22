@@ -44,13 +44,25 @@ and API test mock history leaking across tests under Vitest 4. Deprecation warni
 remain for Starlette's httpx TestClient compatibility, Deluge's decode option and
 legacy TLS support; they do not fail the selected checks.
 
+## Real Forgejo PR canary
+
+[Run 22](https://forgejo.moseisley.es/Wind/delmo/actions/runs/22/jobs/0)
+passed for application commit `becb9f81a33d36cf8da67e1a633e920b1dd01df0` in
+1m37s on 22 November 2026, from [PR 4](https://forgejo.moseisley.es/Wind/delmo/pulls/4).
+The real runner passed provisioned-toolchain preflight (2s), frozen installation
+and project checks (45s), source/dependency security checks after populated caches
+(3s), and local Docker build/smoke/Trivy scan (42s). Candidate cleanup passed.
+The main-push-only publication step was skipped. This is actual Actions/DinD
+canary evidence in addition to the local checks above.
+
 ## Remaining remote adoption evidence
 
-These local results do not establish a completed Forgejo/DinD migration. Record
-an actual PR run URL/result, effective job image/tool versions and populated cache
-paths. Confirm PR/manual runs perform build, smoke and local-source scan without
-publish credentials, and force required-check/smoke failures to verify no registry
-writes. A main publication canary must confirm tested digest identity, latest
+A successful PR run does not establish completed publication/retention adoption.
+Record effective cache locations and runner settings in the infrastructure
+inventory. Manual verification and deliberate required-check/smoke failure
+injections still need real-runner evidence; offline checks cover those failure
+gates but do not prove registry state. A main publication canary must confirm
+tested digest identity, latest
 verification, stale-main/concurrent-run protection, transient/auth/429 failure
 handling, and exact-package retention dry-run before applying the three-release
 window. No production deployment, appdata ownership change or registry cleanup
