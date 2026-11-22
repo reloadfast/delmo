@@ -1,4 +1,5 @@
 """Unit tests for the rule evaluation engine."""
+
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock
@@ -54,9 +55,13 @@ def _rule(
     require_complete: bool = False,
 ) -> Rule:
     rule = Rule(
-        id=id_, name=f"Rule-{id_}", priority=priority,
-        enabled=enabled, destination=destination,
-        dry_run=dry_run, require_complete=require_complete,
+        id=id_,
+        name=f"Rule-{id_}",
+        priority=priority,
+        enabled=enabled,
+        destination=destination,
+        dry_run=dry_run,
+        require_complete=require_complete,
     )
     rule.conditions = [
         RuleCondition(id=i, rule_id=id_, condition_type=ct, value=val)
@@ -74,8 +79,8 @@ def _rule(
     "files,needle,expected",
     [
         (["movie.mkv"], ".mkv", True),
-        (["movie.mkv"], "mkv", True),     # without dot
-        (["movie.MKV"], ".mkv", True),    # case insensitive via TorrentFile.extension
+        (["movie.mkv"], "mkv", True),  # without dot
+        (["movie.MKV"], ".mkv", True),  # case insensitive via TorrentFile.extension
         (["movie.mp4"], ".mkv", False),
         ([], ".mkv", False),
         (["noext"], ".mkv", False),
@@ -95,10 +100,10 @@ def test_matches_extension(files: list[str], needle: str, expected: bool) -> Non
     "trackers,needle,expected",
     [
         (["tracker.example.com"], "example.com", True),
-        (["tracker.example.com"], "EXAMPLE", True),     # case insensitive
+        (["tracker.example.com"], "EXAMPLE", True),  # case insensitive
         (["tracker.other.com"], "example.com", False),
         ([], "example.com", False),
-        (["tracker.example.com"], "example", True),     # substring match
+        (["tracker.example.com"], "example", True),  # substring match
     ],
 )
 def test_matches_tracker(trackers: list[str], needle: str, expected: bool) -> None:
@@ -115,11 +120,11 @@ def test_matches_tracker(trackers: list[str], needle: str, expected: bool) -> No
     "label,needle,expected",
     [
         ("linux", "linux", True),
-        ("Linux", "linux", True),       # case-insensitive
-        ("linux", "Linux", True),       # case-insensitive reverse
-        ("linux", "lin", False),        # no substring match — exact only
-        ("", "linux", False),           # no label assigned
-        ("linux", "", False),           # empty needle never matches
+        ("Linux", "linux", True),  # case-insensitive
+        ("linux", "Linux", True),  # case-insensitive reverse
+        ("linux", "lin", False),  # no substring match — exact only
+        ("", "linux", False),  # no label assigned
+        ("linux", "", False),  # empty needle never matches
         ("movies", "linux", False),
     ],
 )
@@ -249,7 +254,9 @@ def test_find_matches_priority_ordering() -> None:
         id_=1, priority=10, destination="/prio10", conditions=[("extension", ".mkv")]
     )
     rule_high_prio = _rule(
-        id_=2, priority=200, destination="/prio200",
+        id_=2,
+        priority=200,
+        destination="/prio200",
         conditions=[("extension", ".mkv")],
     )
     torrents = [_torrent(hash_="t1", files=["movie.mkv"])]
@@ -264,9 +271,7 @@ def test_find_matches_empty_inputs() -> None:
 
 
 def test_find_matches_multiple_torrents_different_rules() -> None:
-    rule_video = _rule(
-        id_=1, destination="/videos", conditions=[("extension", ".mkv")]
-    )
+    rule_video = _rule(id_=1, destination="/videos", conditions=[("extension", ".mkv")])
     rule_audio = _rule(
         id_=2, priority=50, destination="/music", conditions=[("extension", ".flac")]
     )
@@ -325,18 +330,14 @@ async def test_execute_moves_empty() -> None:
 
 def test_find_matches_require_complete_skips_incomplete() -> None:
     """Torrents still downloading are skipped when require_complete is set."""
-    rule = _rule(
-        id_=1, conditions=[("extension", ".mkv")], require_complete=True
-    )
+    rule = _rule(id_=1, conditions=[("extension", ".mkv")], require_complete=True)
     incomplete = _torrent(hash_="t1", files=["movie.mkv"], progress=50.0)
     assert find_matches([rule], [incomplete]) == []
 
 
 def test_find_matches_require_complete_allows_finished() -> None:
     """Fully downloaded torrents pass the require_complete check."""
-    rule = _rule(
-        id_=1, conditions=[("extension", ".mkv")], require_complete=True
-    )
+    rule = _rule(id_=1, conditions=[("extension", ".mkv")], require_complete=True)
     complete = _torrent(hash_="t1", files=["movie.mkv"], progress=100.0)
     matches = find_matches([rule], [complete])
     assert len(matches) == 1

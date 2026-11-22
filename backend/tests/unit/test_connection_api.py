@@ -1,4 +1,5 @@
 """Unit tests for connection and torrent API endpoints with mocked DelugeClient."""
+
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -64,8 +65,9 @@ async def test_connection_status_connected(client: AsyncClient) -> None:
     mock_client.daemon_version = "2.1.1"
     mock_client.check_label_plugin = AsyncMock(return_value=True)
 
-    with _settings_patch(_CONFIGURED_SETTINGS), patch(
-        "app.api.connection.DelugeClient", return_value=mock_client
+    with (
+        _settings_patch(_CONFIGURED_SETTINGS),
+        patch("app.api.connection.DelugeClient", return_value=mock_client),
     ):
         resp = await client.get("/api/connection/status")
 
@@ -82,8 +84,9 @@ async def test_connection_status_connect_error(client: AsyncClient) -> None:
     mock_client.connect = AsyncMock(side_effect=ConnectionError("Connection refused"))
     mock_client.disconnect = AsyncMock()
 
-    with _settings_patch(_CONFIGURED_SETTINGS), patch(
-        "app.api.connection.DelugeClient", return_value=mock_client
+    with (
+        _settings_patch(_CONFIGURED_SETTINGS),
+        patch("app.api.connection.DelugeClient", return_value=mock_client),
     ):
         resp = await client.get("/api/connection/status")
 
@@ -100,8 +103,9 @@ async def test_connection_status_masks_password(client: AsyncClient) -> None:
     )
     mock_client.disconnect = AsyncMock()
 
-    with _settings_patch(_CONFIGURED_SETTINGS), patch(
-        "app.api.connection.DelugeClient", return_value=mock_client
+    with (
+        _settings_patch(_CONFIGURED_SETTINGS),
+        patch("app.api.connection.DelugeClient", return_value=mock_client),
     ):
         resp = await client.get("/api/connection/status")
 
@@ -191,8 +195,9 @@ async def test_torrents_returns_list(client: AsyncClient) -> None:
         ]
     )
 
-    with _settings_patch_torrents(_CONFIGURED_SETTINGS), patch(
-        "app.api.torrents.DelugeClient", return_value=mock_client
+    with (
+        _settings_patch_torrents(_CONFIGURED_SETTINGS),
+        patch("app.api.torrents.DelugeClient", return_value=mock_client),
     ):
         resp = await client.get("/api/torrents")
 
@@ -210,8 +215,9 @@ async def test_torrents_connect_error_returns_503(client: AsyncClient) -> None:
     mock_client.connect = AsyncMock(side_effect=Exception("Connection refused"))
     mock_client.disconnect = AsyncMock()
 
-    with _settings_patch_torrents(_CONFIGURED_SETTINGS), patch(
-        "app.api.torrents.DelugeClient", return_value=mock_client
+    with (
+        _settings_patch_torrents(_CONFIGURED_SETTINGS),
+        patch("app.api.torrents.DelugeClient", return_value=mock_client),
     ):
         resp = await client.get("/api/torrents")
 

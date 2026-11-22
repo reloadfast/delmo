@@ -1,4 +1,5 @@
 """Rules CRUD API."""
+
 from __future__ import annotations
 
 import asyncio
@@ -149,9 +150,7 @@ async def update_rule(
 
 
 @router.delete("/{rule_id}", status_code=204)
-async def delete_rule(
-    rule_id: int, db: AsyncSession = Depends(get_db)
-) -> None:
+async def delete_rule(rule_id: int, db: AsyncSession = Depends(get_db)) -> None:
     rule = await _get_rule_or_404(rule_id, db)
     await db.delete(rule)
     await db.commit()

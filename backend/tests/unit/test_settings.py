@@ -1,4 +1,5 @@
 """Unit tests for the settings CRUD endpoints."""
+
 import pytest
 from httpx import AsyncClient
 
@@ -64,9 +65,7 @@ async def test_patch_settings_rejects_empty_key(client: AsyncClient) -> None:
 
 async def test_password_redacted_from_get(client: AsyncClient) -> None:
     """deluge_password must never appear in GET /api/settings response."""
-    await client.patch(
-        "/api/settings", json={"updates": {"deluge_password": "s3cr3t"}}
-    )
+    await client.patch("/api/settings", json={"updates": {"deluge_password": "s3cr3t"}})
     resp = await client.get("/api/settings")
     assert resp.status_code == 200
     assert "deluge_password" not in resp.json()["data"]

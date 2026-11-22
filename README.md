@@ -16,7 +16,7 @@ Automatic torrent data mover for [Deluge](https://deluge-torrent.org/). Define r
 # docker-compose.yml
 services:
   delmo:
-    image: talesofthemoon/delmo:latest
+    image: forgejo.moseisley.es/wind/delmo:latest
     container_name: delmo
     ports:
       - "8000:8000"
@@ -30,7 +30,24 @@ docker compose up -d
 # Open http://localhost:8000
 ```
 
-That's it. No environment variables are required.
+No environment variables are required. The container runs as Unraid's
+`nobody:users` (`99:100`). Create the bind-mounted directory with that ownership
+before starting it:
+
+```bash
+mkdir -p data
+sudo chown 99:100 data
+```
+
+For an existing installation upgrading from a root-running image, stop delmo,
+back up its appdata, then change ownership of its **dedicated** appdata directory
+and database files to `99:100` before recreating the container. On Unraid this is
+usually `/mnt/user/appdata/delmo`; use the actual path configured in your template.
+The database schema and port stay compatible; startup applies pending migrations.
+
+The tracked [Unraid template](unraid/delmo.xml) includes the supplied icon and the
+internal Forgejo image. See [CI and upgrade notes](docs/ci.md) for the locked
+runtime, publication gates and validation scope.
 
 ---
 
@@ -120,8 +137,7 @@ Single multi-stage Docker image — no nginx, no second container.
 
 | Registry | Image |
 |---|---|
-| Docker Hub | `talesofthemoon/delmo:latest` |
-| GHCR | `ghcr.io/reloadfast/delmo:latest` |
+| Internal Forgejo | `forgejo.moseisley.es/wind/delmo:latest` |
 
 ---
 
@@ -142,21 +158,21 @@ delmo is designed for **LAN-only, single-user** deployment — no authentication
 
 ## Development
 
-**Requirements:** Python 3.14, Node 22
+**Requirements:** Python 3.12, Node 24.19+, npm 11, uv 0.13.5
 
 ```bash
 # Backend
-pip install -e ".[dev]"
-DELMO_DATA_DIR=/tmp/delmo pytest
+uv sync --frozen --extra dev --python 3.12
+DELMO_DATA_DIR=/tmp/delmo uv run --frozen --extra dev pytest
 
 # Frontend
 cd frontend
-npm install
+npm ci
 npm run dev          # Vite dev server at :5173 (proxies /api → :8000)
 npm test             # Vitest
 
 # Backend dev server
-uvicorn app.main:app --reload --app-dir backend
+uv run --frozen --extra dev uvicorn app.main:app --reload --app-dir backend
 ```
 
 ---

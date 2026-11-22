@@ -1,4 +1,5 @@
 """Unit tests for database init, seed, and get_db."""
+
 from unittest.mock import patch
 
 import pytest
@@ -63,6 +64,7 @@ async def test_setting_repr(db: AsyncSession) -> None:
 async def test_dev_placeholder_route(client: object) -> None:
     """Non-API routes return the dev placeholder when frontend is not built."""
     from httpx import AsyncClient
+
     assert isinstance(client, AsyncClient)
     resp = await client.get("/some/unknown/path")
     # In test environment, frontend/dist doesn't exist → dev placeholder

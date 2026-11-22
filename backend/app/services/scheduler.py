@@ -10,6 +10,7 @@ seconds (from the Settings store) it:
   5. Writes MoveLog entries.
   6. Disconnects.
 """
+
 from __future__ import annotations
 
 import logging
@@ -43,9 +44,7 @@ async def _load_settings() -> dict[str, str]:
 
 async def _load_rules() -> list[Rule]:
     async with AsyncSessionLocal() as session:
-        result = await session.execute(
-            select(Rule).order_by(Rule.priority, Rule.id)
-        )
+        result = await session.execute(select(Rule).order_by(Rule.priority, Rule.id))
         return list(result.scalars().all())
 
 

@@ -14,7 +14,7 @@ DEFAULT_SETTINGS: dict[str, str] = {
     "deluge_host": "",
     "deluge_port": "58846",
     "deluge_username": "",
-    "deluge_password": "",
+    "deluge_password": "",  # nosec B105: empty until configured by the user
     "polling_interval_seconds": "300",
     "pause_if_downloading": "false",
     "rules_paused": "false",
