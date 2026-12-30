@@ -58,8 +58,18 @@ export const connectionApi = {
 
 // ── Scheduler ─────────────────────────────────────────────────────────────────
 
+/** Read-only poll-cycle timing from GET /api/scheduler/status. Timestamps are
+ * UTC ISO-8601 strings; both are null until the first cycle after a restart /
+ * while the scheduler is stopped. */
+export interface SchedulerStatus {
+  last_run_at: string | null;
+  next_run_at: string | null;
+  interval_seconds: number;
+}
+
 export const schedulerApi = {
   runNow: () => api.post<{ status: string }>("/api/scheduler/run-now"),
+  status: () => api.get<SchedulerStatus>("/api/scheduler/status"),
 };
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────

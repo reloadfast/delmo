@@ -200,4 +200,10 @@ describe("schedulerApi", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("/api/scheduler/run-now");
     expect(fetchMock.mock.calls[0][1].method).toBe("POST");
   });
+
+  it("status gets /api/scheduler/status", async () => {
+    mockOk({ last_run_at: null, next_run_at: null, interval_seconds: 300 });
+    await schedulerApi.status();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/scheduler/status");
+  });
 });

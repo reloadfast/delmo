@@ -4,9 +4,39 @@ import { type Column, Table } from "../components/ui/Table";
 import { Badge } from "../components/ui/Badge";
 import { Card, CardHeader, CardTitle } from "../components/ui/Card";
 import { Skeleton } from "../components/ui/Skeleton";
-import { dashboardApi, logsApi, type DashboardStats, type MoveLog } from "../lib/api";
+import {
+  dashboardApi,
+  logsApi,
+  schedulerApi,
+  type DashboardStats,
+  type MoveLog,
+  type SchedulerStatus,
+} from "../lib/api";
 
 const PAGE_SIZE = 10;
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const EM_DASH = "—";
+
+/** Render a UTC ISO timestamp as local time; em-dash for null/invalid values. */
+function formatPollTime(value: string | null | undefined): string {
+  if (!value) return EM_DASH;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? EM_DASH : date.toLocaleTimeString();
+}
+
+/** Human countdown to a UTC ISO timestamp ("in ~4m"), relative to now. */
+function formatCountdown(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const target = new Date(value).getTime();
+  if (Number.isNaN(target)) return null;
+  const ms = target - Date.now();
+  if (ms <= 0) return "now";
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 60) return `in ~${minutes}m`;
+  return `in ~${Math.round(minutes / 60)}h`;
+}
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -37,6 +67,19 @@ function ConnectionWidget({
         {label}
       </span>
     </div>
+  );
+}
+
+function SchedulerPollStatus({ status }: { status: SchedulerStatus | undefined }) {
+  const last = formatPollTime(status?.last_run_at);
+  const next = formatPollTime(status?.next_run_at);
+  const countdown = formatCountdown(status?.next_run_at);
+
+  return (
+    <p className="text-xs text-text-secondary">
+      Last poll: {last} · Next poll: {next}
+      {countdown ? ` (${countdown})` : ""}
+    </p>
   );
 }
 
@@ -129,6 +172,12 @@ export function DashboardPage() {
     refetchInterval: 30_000,
   });
 
+  const { data: schedStatus } = useQuery({
+    queryKey: ["scheduler-status"],
+    queryFn: schedulerApi.status,
+    refetchInterval: 30_000,
+  });
+
   const total = countData?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const from = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
@@ -138,7 +187,10 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <ConnectionWidget stats={stats} loading={statsLoading} />
+      <div className="space-y-2">
+        <ConnectionWidget stats={stats} loading={statsLoading} />
+        <SchedulerPollStatus status={schedStatus} />
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
