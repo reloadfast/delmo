@@ -46,9 +46,9 @@ legacy TLS support; they do not fail the selected checks.
 
 ## Real Forgejo PR canary
 
-[Run 22](https://forgejo.moseisley.es/Wind/delmo/actions/runs/22/jobs/0)
+[Run 22](http://192.168.1.110:3022/Wind/delmo/actions/runs/22/jobs/0)
 passed for application commit `becb9f81a33d36cf8da67e1a633e920b1dd01df0` in
-1m37s on 22 November 2026, from [PR 4](https://forgejo.moseisley.es/Wind/delmo/pulls/4).
+1m37s on 22 November 2026, from [PR 4](http://192.168.1.110:3022/Wind/delmo/pulls/4).
 The real runner passed provisioned-toolchain preflight (2s), frozen installation
 and project checks (45s), source/dependency security checks after populated caches
 (3s), and local Docker build/smoke/Trivy scan (42s). Candidate cleanup passed.

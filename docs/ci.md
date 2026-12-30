@@ -1,6 +1,6 @@
 # Delmo CI and infrastructure refresh
 
-Adopts [Golden CI 5.0.0](https://forgejo.moseisley.es/Wind/global-standards/src/commit/57eab080ab057a65fcfcffa8791ee0b63c2d6107/ci-cd),
+Adopts [Golden CI 5.0.0](http://192.168.1.110:3022/Wind/global-standards/src/commit/57eab080ab057a65fcfcffa8791ee0b63c2d6107/ci-cd),
 source commit `57eab080ab057a65fcfcffa8791ee0b63c2d6107` (21 November 2026).
 The three shared scripts `scripts/ci/container.sh`, `publish.sh`, and
 `prune_registry.py` are copied byte-for-byte from that revision. Update their
@@ -48,7 +48,7 @@ appdata or a real Deluge daemon.
 
 The explicit runner is the maintained Luma/ReadingView image:
 
-`forgejo.moseisley.es/wind/readingview-ci@sha256:5d9d1134ca6f6fa48cb9814b4d003eafdfe37d5d8baaacba9271ed60abfd8955`
+`192.168.1.110:3022/wind/readingview-ci@sha256:5d9d1134ca6f6fa48cb9814b4d003eafdfe37d5d8baaacba9271ed60abfd8955`
 
 Its inventory is Python 3.12.16, Node 24.19.0, npm 11.17.0, uv 0.13.5,
 Docker CLI 28.5.2, Buildx 0.29.1, Gitleaks 8.30.1, Trivy 0.76.1 and
@@ -70,7 +70,7 @@ is synchronized across manifests and lockfiles.
 The Dockerfile uses pinned Node/uv images and the same approved internal Python
 3.12 Alpine base as Luma:
 
-`forgejo.moseisley.es/wind/readingview-python@sha256:69ebe56e2a764c399514a0a6117131cb730cc4d0e71e85c08deb9af74cbb9f41`
+`192.168.1.110:3022/wind/readingview-python@sha256:69ebe56e2a764c399514a0a6117131cb730cc4d0e71e85c08deb9af74cbb9f41`
 
 OS security patches are applied at build time; the final image scan stays blocking.
 The runtime has locked production dependencies, one process on port 8000,
@@ -94,7 +94,7 @@ an existing full-SHA tag, publishes the tested image, promotes latest by digest
 with `--prefer-index=false`, and verifies digest equality. Registry operations
 use bounded retries. This is best-effort coordination with a single publisher.
 
-Retention is scoped to **only** `forgejo.moseisley.es/wind/delmo`: latest/current
+Retention is scoped to **only** `192.168.1.110:3022/wind/delmo`: latest/current
 full SHA and two previous distinct release digests, preserving referenced child
 manifests. Legacy short-SHA tags are recognized; arbitrary older semver/cache
 aliases are not protected. Review deployed pins and run the shared retention

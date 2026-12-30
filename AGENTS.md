@@ -42,11 +42,10 @@ and never echo the token into logs, commits or issue text. The only remote is
 there is no GitHub remote and none should be added. Use conventional-commit
 messages and reference Forgejo issue IDs.
 
-Sandboxes without an `ssh` binary cannot use the SSH alias, and the public
-Forgejo hostname may not resolve from them: push and fetch over the LAN HTTP
-endpoint recorded in `Forgejo.md` instead, authenticating with the PAT through
-an environment-based credential helper so the token never appears in a URL,
-argument or error output. `make` may also be absent there, which breaks
+Sandboxes without an `ssh` binary cannot use the SSH alias: push and fetch over
+the LAN HTTP endpoint recorded in `Forgejo.md` instead, authenticating with the
+PAT through an environment-based credential helper so the token never appears in
+a URL, argument or error output. `make` may also be absent there, which breaks
 `.githooks/pre-push`; run its exact checks manually (the `lint` and
 `type-check` Makefile targets) and push with `--no-verify`. Forgejo records PR
 merges as merge commits on main, so a stale local `origin/main` can cause a
@@ -101,7 +100,7 @@ publish step. Preserve build-once identity, full-SHA tags, stale-main checks,
 digest promotion/verification, bounded retries and exact-image retention. Never
 add global Docker pruning or weaken security checks to make a run pass.
 
-The image is `forgejo.moseisley.es/wind/delmo`, platform `linux/amd64`. Publication
+The image is `192.168.1.110:3022/wind/delmo`, platform `linux/amd64`. Publication
 retains three distinct release digests. Review existing pins and retention dry-run
 evidence before activating that policy. CI does not deploy or restart Unraid.
 Record actual run URLs and distinguish local checks, PR canaries and verified main

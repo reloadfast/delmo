@@ -16,7 +16,7 @@ Automatic torrent data mover for [Deluge](https://deluge-torrent.org/). Define r
 # docker-compose.yml
 services:
   delmo:
-    image: forgejo.moseisley.es/wind/delmo:latest
+    image: 192.168.1.110:3022/wind/delmo:latest
     container_name: delmo
     ports:
       - "8000:8000"
@@ -137,7 +137,7 @@ Single multi-stage Docker image — no nginx, no second container.
 
 | Registry | Image |
 |---|---|
-| Internal Forgejo | `forgejo.moseisley.es/wind/delmo:latest` |
+| Internal Forgejo | `192.168.1.110:3022/wind/delmo:latest` |
 
 ---
 

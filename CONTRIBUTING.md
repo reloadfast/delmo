@@ -6,7 +6,7 @@
 
 ```bash
 # Clone and install
-git clone https://forgejo.moseisley.es/Wind/delmo.git
+git clone http://192.168.1.110:3022/Wind/delmo.git
 cd delmo
 
 # Backend
