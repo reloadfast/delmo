@@ -56,7 +56,7 @@ ShellCheck 0.11.0. Preflight checks these requirements and daemon access;
 missing tools fail with a provisioning instruction, without per-run installers.
 Checkout uses Luma's fully qualified, pinned action and the automatic workflow
 token with credential persistence disabled. `ubuntu-latest` is a self-hosted
-selector, not a claim about GitHub VMs.
+selector, not a claim about any vendor's VMs.
 
 Python 3.12 is the application's existing supported minimum and the maintained
 internal runner/runtime baseline; it replaces the previous unpinned 3.14 runtime.

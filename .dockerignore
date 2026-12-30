@@ -23,7 +23,6 @@ data
 
 # Git / CI
 .git
-.github
 
 # Env / secrets
 .env

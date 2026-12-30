@@ -34,10 +34,10 @@ An empty password field in Settings must continue to use saved credentials when
 testing an existing connection. Never commit credentials, databases or real appdata.
 
 `Forgejo.md` holds the local Forgejo API token and is gitignored; never commit it
-and never echo the token into logs, commits or issue text. The `origin` remote is
-the Forgejo instance (`git@forgejo:Wind/delmo.git`, SSH alias form); the `github`
-remote is deprecated for delmo and must not be pushed to unless the user
-explicitly asks. Use conventional-commit messages and reference Forgejo issue IDs.
+and never echo the token into logs, commits or issue text. The only remote is
+`origin`, the Forgejo instance (`git@forgejo:Wind/delmo.git`, SSH alias form);
+there is no GitHub remote and none should be added. Use conventional-commit
+messages and reference Forgejo issue IDs.
 
 The production backend serves the SPA and explicit public icon routes. Verify icon
 responses are actual image bytes with the correct MIME type, rather than SPA HTML.
