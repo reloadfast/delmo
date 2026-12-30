@@ -36,6 +36,10 @@ frontend/coverage/
 .copilot/
 .github/copilot-instructions.md
 
+# Local agent guidance and secrets — never commit
+.claude/
+Forgejo.md
+
 # IDE
 .idea/
 .vscode/
