@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Play } from "lucide-react";
 import { type Column, Table } from "../components/ui/Table";
 import { Badge } from "../components/ui/Badge";
 import { Card, CardHeader, CardTitle } from "../components/ui/Card";
@@ -80,6 +81,40 @@ function SchedulerPollStatus({ status }: { status: SchedulerStatus | undefined }
       Last poll: {last} · Next poll: {next}
       {countdown ? ` (${countdown})` : ""}
     </p>
+  );
+}
+
+/** Manual poll-cycle trigger; mirrors the Settings-page Run Now button. */
+function RunNowButton() {
+  const qc = useQueryClient();
+  const [feedback, setFeedback] = useState("");
+
+  const runNowMutation = useMutation({
+    mutationFn: schedulerApi.runNow,
+    onSuccess: () => {
+      // Refresh the status line immediately instead of waiting for the 30s refetch.
+      qc.invalidateQueries({ queryKey: ["scheduler-status"] });
+      setFeedback("Poll cycle triggered.");
+      setTimeout(() => setFeedback(""), 3000);
+    },
+    onError: () => {
+      setFeedback("Failed to trigger.");
+      setTimeout(() => setFeedback(""), 3000);
+    },
+  });
+
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        onClick={() => runNowMutation.mutate()}
+        disabled={runNowMutation.isPending}
+        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-border text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      >
+        <Play size={14} />
+        {runNowMutation.isPending ? "Triggering…" : "Run Now"}
+      </button>
+      {feedback && <span className="text-xs text-text-secondary">{feedback}</span>}
+    </div>
   );
 }
 
@@ -189,7 +224,10 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="space-y-2">
         <ConnectionWidget stats={stats} loading={statsLoading} />
-        <SchedulerPollStatus status={schedStatus} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SchedulerPollStatus status={schedStatus} />
+          <RunNowButton />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
