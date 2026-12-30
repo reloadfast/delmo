@@ -18,6 +18,9 @@ determine authorization; do not invent additional approval steps.
 - `backend/app/services/deluge.py`: Deluge RPC boundary and TLS compatibility patch.
 - `backend/app/services/engine.py`: rule evaluation and move decisions.
 - `backend/app/services/scheduler.py`: background polling and move execution.
+  `run_poll_cycle` deliberately swallows `asyncio.CancelledError` at each await
+  boundary — APScheduler 3.x logs any escaping `BaseException` as an ERROR job
+  failure — so keep those guards and their regression tests.
 - `backend/app/core/database.py` and root `alembic/`: SQLite startup and migrations.
 - `frontend/src/`: React 18, strict TypeScript, TanStack Query/Router and Tailwind 4.
 - `frontend/public/`: favicon, touch icon and Unraid artwork.
@@ -38,6 +41,18 @@ and never echo the token into logs, commits or issue text. The only remote is
 `origin`, the Forgejo instance (`git@forgejo:Wind/delmo.git`, SSH alias form);
 there is no GitHub remote and none should be added. Use conventional-commit
 messages and reference Forgejo issue IDs.
+
+Sandboxes without an `ssh` binary cannot use the SSH alias, and the public
+Forgejo hostname may not resolve from them: push and fetch over the LAN HTTP
+endpoint recorded in `Forgejo.md` instead, authenticating with the PAT through
+an environment-based credential helper so the token never appears in a URL,
+argument or error output. `make` may also be absent there, which breaks
+`.githooks/pre-push`; run its exact checks manually (the `lint` and
+`type-check` Makefile targets) and push with `--no-verify`. Forgejo records PR
+merges as merge commits on main, so a stale local `origin/main` can cause a
+"fetch first" rejection: fetch, inspect the divergence and rebase local commits
+onto the fetched main only after confirming the remote tree matches the base
+your checks ran against (compare tree hashes).
 
 The production backend serves the SPA and explicit public icon routes. Verify icon
 responses are actual image bytes with the correct MIME type, rather than SPA HTML.
