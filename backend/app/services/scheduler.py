@@ -13,6 +13,7 @@ seconds (from the Settings store) it:
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any
 
@@ -83,6 +84,9 @@ async def run_poll_cycle() -> None:
     logger.info("Poll cycle started.")
     try:
         settings = await _load_settings()
+    except asyncio.CancelledError:
+        logger.info("Poll cycle cancelled (scheduler shutting down?).")
+        return
     except Exception as exc:
         logger.error("Failed to load settings for poll cycle: %s", exc)
         return
@@ -109,6 +113,7 @@ async def run_poll_cycle() -> None:
         username=settings.get("deluge_username", ""),
         password=settings.get("deluge_password", ""),
     )
+    cancelled = False
     try:
         await client.connect()
         torrents = await client.get_torrents()
@@ -124,12 +129,29 @@ async def run_poll_cycle() -> None:
             logger.info("Rule engine found %d move(s) to execute.", len(matches))
         results = await execute_moves(matches, client)
         await _write_logs(results)
+    except asyncio.CancelledError:
+        # The job task was cancelled — normally because the scheduler is
+        # shutting down (app stop/restart cancels in-flight jobs).
+        # CancelledError derives from BaseException, so `except Exception`
+        # never sees it, and letting it escape makes APScheduler log a full
+        # ERROR traceback. Swallow it here: the cycle is ending intentionally
+        # and polling resumes with the next startup.
+        cancelled = True
+        logger.info("Poll cycle cancelled (scheduler shutting down?).")
     except Exception as exc:
         logger.error("Poll cycle error: %s", exc)
     finally:
-        await client.disconnect()
+        # Best-effort RPC cleanup. During shutdown the loop teardown can
+        # cancel this await as well (a second CancelledError); that is
+        # expected and must not escape to APScheduler either.
+        try:
+            await client.disconnect()
+        except asyncio.CancelledError:
+            cancelled = True
+            logger.debug("Disconnect cancelled during shutdown.")
 
-    logger.info("Poll cycle complete.")
+    if not cancelled:
+        logger.info("Poll cycle complete.")
 
 
 def _get_interval(settings: dict[str, str] | None = None) -> int:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -206,5 +207,70 @@ async def test_run_poll_cycle_connect_error() -> None:
         patch("app.services.scheduler.DelugeClient", return_value=mock_client),
     ):
         await run_poll_cycle()  # should not raise; logs error
+
+    mock_client.disconnect.assert_called_once()
+
+
+async def test_run_poll_cycle_cancellation_is_swallowed() -> None:
+    """A cancelled poll cycle (scheduler shutdown) must not propagate.
+
+    Regression: asyncio.CancelledError derives from BaseException, so the
+    generic ``except Exception`` handler never caught it. When APScheduler
+    cancelled an in-flight job (app stop/restart), the error escaped and was
+    logged as a job failure with a full traceback.
+    """
+    settings = {
+        "deluge_host": "192.168.1.10",
+        "deluge_port": "58846",
+        "deluge_username": "u",
+        "deluge_password": "p",
+    }
+    mock_client = MagicMock()
+    mock_client.connect = AsyncMock()
+    mock_client.disconnect = AsyncMock()
+    mock_client.get_torrents = AsyncMock(side_effect=asyncio.CancelledError())
+
+    with (
+        patch.object(sched_module, "_load_settings", AsyncMock(return_value=settings)),
+        patch.object(sched_module, "_load_rules", AsyncMock(return_value=[])),
+        patch.object(sched_module, "_write_logs", AsyncMock()),
+        patch("app.services.scheduler.DelugeClient", return_value=mock_client),
+    ):
+        await run_poll_cycle()  # must not raise
+
+    mock_client.connect.assert_called_once()
+    mock_client.disconnect.assert_called_once()
+
+
+async def test_run_poll_cycle_cancellation_during_settings_load() -> None:
+    """Cancellation while loading settings exits quietly."""
+    with patch.object(
+        sched_module,
+        "_load_settings",
+        AsyncMock(side_effect=asyncio.CancelledError()),
+    ):
+        await run_poll_cycle()  # must not raise
+
+
+async def test_run_poll_cycle_cancellation_during_disconnect() -> None:
+    """A second cancellation landing on the disconnect await is absorbed."""
+    settings = {
+        "deluge_host": "192.168.1.10",
+        "deluge_port": "58846",
+        "deluge_username": "u",
+        "deluge_password": "p",
+    }
+    mock_client = MagicMock()
+    mock_client.connect = AsyncMock()
+    mock_client.disconnect = AsyncMock(side_effect=asyncio.CancelledError())
+    mock_client.get_torrents = AsyncMock(return_value=[])
+
+    with (
+        patch.object(sched_module, "_load_settings", AsyncMock(return_value=settings)),
+        patch.object(sched_module, "_load_rules", AsyncMock(return_value=[])),
+        patch.object(sched_module, "_write_logs", AsyncMock()),
+        patch("app.services.scheduler.DelugeClient", return_value=mock_client),
+    ):
+        await run_poll_cycle()  # must not raise
 
     mock_client.disconnect.assert_called_once()
