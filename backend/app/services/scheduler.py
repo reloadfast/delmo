@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import UTC, datetime
 from typing import Any
 
 from apscheduler.schedulers.asyncio import (  # type: ignore[import-untyped,unused-ignore]
@@ -27,12 +28,14 @@ from app.core.database import AsyncSessionLocal
 from app.models.move_log import MoveLog
 from app.models.rule import Rule
 from app.models.setting import Setting
+from app.schemas.scheduler import SchedulerStatus
 from app.services.deluge import DelugeClient
 from app.services.engine import execute_moves, find_matches
 
 logger = logging.getLogger(__name__)
 
 _scheduler: AsyncIOScheduler | None = None
+_last_run_at: datetime | None = None
 
 _DEFAULT_INTERVAL = 300  # seconds
 
@@ -81,6 +84,8 @@ async def _write_logs(results: list[dict[str, Any]]) -> None:
 
 async def run_poll_cycle() -> None:
     """Single poll cycle: connect → evaluate rules → move → log."""
+    global _last_run_at
+    _last_run_at = datetime.now(UTC)
     logger.info("Poll cycle started.")
     try:
         settings = await _load_settings()
@@ -161,6 +166,33 @@ def _get_interval(settings: dict[str, str] | None = None) -> int:
         return max(10, int(settings.get("polling_interval_seconds", _DEFAULT_INTERVAL)))
     except ValueError:
         return _DEFAULT_INTERVAL
+
+
+async def get_scheduler_status() -> SchedulerStatus:
+    """Read-only snapshot of poll timing for the dashboard.
+
+    `last_run_at` is in-memory only (null until the first cycle after a
+    restart); `next_run_at` is null while the scheduler is stopped. Both are
+    UTC ISO-8601 strings. The effective interval honours the 10-second floor
+    and falls back to the default if settings cannot be read.
+    """
+    next_run_at: str | None = None
+    if _scheduler is not None:
+        job = _scheduler.get_job("poll_cycle")
+        if job is not None and job.next_run_time is not None:
+            next_run_at = job.next_run_time.astimezone(UTC).isoformat()
+
+    settings: dict[str, str] | None = None
+    try:
+        settings = await _load_settings()
+    except Exception as exc:
+        logger.debug("Scheduler status: settings unreadable (%s).", exc)
+
+    return SchedulerStatus(
+        last_run_at=_last_run_at.isoformat() if _last_run_at is not None else None,
+        next_run_at=next_run_at,
+        interval_seconds=_get_interval(settings),
+    )
 
 
 def start_scheduler() -> None:

@@ -6,10 +6,17 @@ import logging
 
 from fastapi import APIRouter, BackgroundTasks
 
-from app.services.scheduler import run_poll_cycle
+from app.schemas.scheduler import SchedulerStatus
+from app.services.scheduler import get_scheduler_status, run_poll_cycle
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/scheduler", tags=["scheduler"])
+
+
+@router.get("/status", response_model=SchedulerStatus)
+async def get_status() -> SchedulerStatus:
+    """Read-only poll timing: last run, next run and effective interval."""
+    return await get_scheduler_status()
 
 
 @router.post("/run-now", status_code=202)
